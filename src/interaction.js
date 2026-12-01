@@ -1,137 +1,91 @@
 import * as THREE from 'three';
 
-export function initInteraction({ camera, scene, slots, setPreset, onReleaseVehicle }) {
-  const raycaster = new THREE.Raycaster();
-  const pointer = new THREE.Vector2();
+export function createInteraction({ ctx, objs, ui, cameraRig }) {
+  const { scene, camera, renderer } = ctx;
+  const el = renderer.domElement;
+  const ray = new THREE.Raycaster();
+  const ptr = new THREE.Vector2();
+  let down = null;
+  let hoverSlot = null;
+  let raf = 0;
+  let lastEvt = null;
 
-  const tooltip = document.getElementById('hover-tooltip');
-  const inspectorPanel = document.getElementById('inspector-panel');
-  const inspTitle = document.getElementById('insp-title');
-  const inspStatus = document.getElementById('insp-status');
-  const inspZone = document.getElementById('insp-zone');
-  const inspPlate = document.getElementById('insp-plate');
-  const inspTime = document.getElementById('insp-time');
-  const inspFee = document.getElementById('insp-fee');
-  const btnRelease = document.getElementById('btn-insp-release');
-
-  const hitMeshes = slots.map(s => s.hitPlane);
-  let hoveredSlot = null;
-  let selectedSlot = null;
-
-  function formatRupiah(num) {
-    return 'Rp ' + num.toLocaleString('id-ID');
+  // Cari objek paling dekat: kendaraan > slot > objek bernama
+  function resolve(hits) {
+    for (const h of hits) {
+      let o = h.object;
+      while (o) {
+        if (o.userData?.vehicleId) return { kind: 'vehicle', id: o.userData.vehicleId };
+        if (o.userData?.slotId) return { kind: 'slot', id: o.userData.slotId };
+        if (o.name) return { kind: 'object', name: o.name };
+        o = o.parent;
+      }
+    }
+    return null;
   }
 
-  function updateInspectorUI() {
-    if (!selectedSlot) {
-      inspectorPanel.classList.add('hidden');
+  function pick(e) {
+    const r = el.getBoundingClientRect();
+    ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    return resolve(ray.intersectObjects(scene.children, true));
+  }
+
+  function setHoverSlot(id) {
+    if (hoverSlot && hoverSlot.id !== id) { hoverSlot.fill.material.opacity = 0.16; hoverSlot = null; }
+    if (id && !hoverSlot) { hoverSlot = objs.slotById.get(id); hoverSlot.fill.material.opacity = 0.36; }
+  }
+
+  function onHover(e) {
+    const res = pick(e);
+    setHoverSlot(res?.kind === 'slot' ? res.id : null);
+    const clickable = res && res.kind !== 'object';
+    el.style.cursor = clickable ? 'pointer' : 'grab';
+    const html = res && res.kind !== 'object' ? ui.hoverHTML(res) : null;
+    if (html) ui.showTooltip(html, e.clientX, e.clientY);
+    else ui.hideTooltip();
+  }
+
+  el.addEventListener('pointermove', (e) => {
+    lastEvt = e;
+    if (e.buttons) { ui.hideTooltip(); return; }
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; onHover(lastEvt); });
+  });
+  el.addEventListener('pointerleave', () => { ui.hideTooltip(); setHoverSlot(null); });
+
+  el.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; ui.hideTooltip(); });
+  el.addEventListener('pointerup', (e) => {
+    if (!down || e.button !== 0) return;
+    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+    down = null;
+    if (moved > 5) return; // itu drag orbit, bukan klik
+    const res = pick(e);
+    if (!res) return ui.clearSelection();
+    if (res.kind === 'object') { ui.toast(`Objek: ${res.name}`, 'info'); return ui.clearSelection(); }
+    ui.select(res);
+  });
+  el.addEventListener('dblclick', (e) => {
+    const res = pick(e);
+    if (res && res.kind !== 'object') ui.select(res, { focus: true });
+  });
+
+  /* ---------- Shortcut keyboard ---------- */
+  const CAMS = { 1: 'overview', 2: 'cars', 3: 'motos', 4: 'gate', 5: 'top' };
+  window.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (t.matches?.('input, textarea, select')) {
+      if (e.key === 'Escape') t.blur();
       return;
     }
-
-    inspectorPanel.classList.remove('hidden');
-    inspTitle.textContent = `Slot ${selectedSlot.id}`;
-    inspZone.textContent = selectedSlot.zoneName;
-
-    if (selectedSlot.occupied && selectedSlot.vehicle) {
-      const v = selectedSlot.vehicle;
-      const elapsedSec = Math.max(1, Math.floor((Date.now() - v.parkedAt) / 1000));
-      // Simulasi: setiap 10 detik nyata = 1 jam parkir agar tarif terlihat dinamis
-      const simulatedHours = Math.max(1, Math.ceil(elapsedSec / 10));
-      const fee = simulatedHours * selectedSlot.ratePerHour;
-
-      inspStatus.textContent = 'Terisi';
-      inspStatus.className = 'badge-status occupied';
-      inspPlate.textContent = v.plate;
-      inspTime.textContent = `${simulatedHours} Jam (${elapsedSec}d)`;
-      inspFee.textContent = formatRupiah(fee);
-      btnRelease.style.display = 'flex';
-    } else if (selectedSlot.reserved) {
-      inspStatus.textContent = 'Menuju Slot';
-      inspStatus.className = 'badge-status occupied';
-      inspPlate.textContent = selectedSlot.vehicle?.plate || '-';
-      inspTime.textContent = 'Sedang Parkir...';
-      inspFee.textContent = formatRupiah(selectedSlot.ratePerHour);
-      btnRelease.style.display = 'none';
-    } else {
-      inspStatus.textContent = 'Tersedia';
-      inspStatus.className = 'badge-status free';
-      inspPlate.textContent = '-';
-      inspTime.textContent = '-';
-      inspFee.textContent = `${formatRupiah(selectedSlot.ratePerHour)} / jam`;
-      btnRelease.style.display = 'none';
-    }
-  }
-
-  function highlightSlot(slot, opacity) {
-    if (!slot) return;
-    slot.hitPlane.material.opacity = opacity;
-  }
-
-  window.addEventListener('pointermove', (e) => {
-    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-    pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-
-    raycaster.setFromCamera(pointer, camera);
-    const intersects = raycaster.intersectObjects(hitMeshes, false);
-
-    if (intersects.length > 0) {
-      const slot = intersects[0].object.userData.slot;
-      if (hoveredSlot && hoveredSlot !== slot && hoveredSlot !== selectedSlot) {
-        highlightSlot(hoveredSlot, 0.0);
-      }
-      hoveredSlot = slot;
-      if (hoveredSlot !== selectedSlot) {
-        highlightSlot(hoveredSlot, 0.25);
-      }
-
-      document.body.style.cursor = 'pointer';
-      tooltip.style.display = 'block';
-      tooltip.style.left = `${e.clientX}px`;
-      tooltip.style.top = `${e.clientY}px`;
-      tooltip.innerHTML = `<strong>${slot.id}</strong> • ${
-        slot.occupied ? `Terisi (${slot.vehicle.plate})` : slot.reserved ? 'Dipesan' : 'Kosong'
-      }`;
-    } else {
-      if (hoveredSlot && hoveredSlot !== selectedSlot) {
-        highlightSlot(hoveredSlot, 0.0);
-      }
-      hoveredSlot = null;
-      document.body.style.cursor = 'default';
-      tooltip.style.display = 'none';
-    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (CAMS[k]) cameraRig.setPreset(CAMS[k]);
+    else if (k === 'n') ui.toggleNight();
+    else if (k === 'a') ui.toggleAuto();
+    else if (k === 'l') ui.toggleLabels();
+    else if (k === 'f') ui.toggleFollow();
+    else if (k === ' ') { e.preventDefault(); ui.togglePause(); }
+    else if (k === '/') { e.preventDefault(); ui.focusSearch(); }
+    else if (k === 'escape') ui.clearSelection();
   });
-
-  window.addEventListener('click', (e) => {
-    // Abaikan klik yang mengenai elemen HUD UI
-    if (e.target.closest('.glass')) return;
-
-    if (hoveredSlot) {
-      if (selectedSlot) highlightSlot(selectedSlot, 0.0);
-      selectedSlot = hoveredSlot;
-      highlightSlot(selectedSlot, 0.42);
-      updateInspectorUI();
-    } else {
-      if (selectedSlot) highlightSlot(selectedSlot, 0.0);
-      selectedSlot = null;
-      updateInspectorUI();
-    }
-  });
-
-  btnRelease.addEventListener('click', () => {
-    if (selectedSlot && selectedSlot.occupied && selectedSlot.vehicle) {
-      onReleaseVehicle(selectedSlot);
-      updateInspectorUI();
-    }
-  });
-
-  // Tombol Preset Kamera
-  document.querySelectorAll('[data-cam]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-cam]').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      setPreset(btn.dataset.cam);
-    });
-  });
-
-  return { updateInspectorUI };
 }

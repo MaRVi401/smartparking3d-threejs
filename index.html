@@ -3,493 +3,147 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SmartParking 3D — Sistem Manajemen & Simulasi Parkir Cerdas</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-panel: rgba(15, 23, 42, 0.78);
-      --bg-card: rgba(30, 41, 59, 0.72);
-      --border-glass: rgba(148, 163, 184, 0.18);
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --accent-blue: #38bdf8;
-      --accent-emerald: #10b981;
-      --accent-rose: #f43f5e;
-      --accent-amber: #f59e0b;
-      --shadow-glass: 0 12px 32px rgba(2, 6, 23, 0.45);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-    }
-
-    html, body {
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      font-family: 'Inter', sans-serif;
-      background: #090d16;
-      color: var(--text-primary);
-    }
-
-    #canvas-container {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
-
-    /* HUD Overlay Layer */
-    .hud-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 20px;
-    }
-
-    .glass {
-      background: var(--bg-panel);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border-glass);
-      box-shadow: var(--shadow-glass);
-      border-radius: 14px;
-      pointer-events: auto;
-    }
-
-    /* Top Bar */
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .brand-box {
-      padding: 12px 18px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 18px;
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.35);
-    }
-
-    .brand-title h1 {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-title p {
-      font-size: 11.5px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    /* Telemetry Stats */
-    .stats-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 14px;
-    }
-
-    .stat-item {
-      padding: 6px 12px;
-      background: var(--bg-card);
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.05);
-      min-width: 112px;
-    }
-
-    .stat-label {
-      font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-    }
-    .dot.car { background: var(--accent-blue); }
-    .dot.moto { background: var(--accent-amber); }
-    .dot.rev { background: var(--accent-emerald); }
-
-    .stat-value {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 15px;
-      font-weight: 600;
-      margin-top: 3px;
-    }
-
-    /* Middle Area: Left Controls & Right Inspector */
-    .middle-area {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex: 1;
-      margin: 16px 0;
-      pointer-events: none;
-    }
-
-    .control-panel {
-      width: 270px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .section-title {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-    }
-
-    .btn-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .btn {
-      appearance: none;
-      border: 1px solid var(--border-glass);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      padding: 9px 11px;
-      border-radius: 9px;
-      font-family: 'Inter', sans-serif;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn:hover {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.45);
-      transform: translateY(-1px);
-    }
-
-    .btn:active {
-      transform: translateY(0);
-    }
-
-    .btn.primary {
-      background: linear-gradient(135deg, #0284c7, #0ea5e9);
-      border-color: transparent;
-      font-weight: 600;
-    }
-
-    .btn.primary:hover {
-      filter: brightness(1.1);
-    }
-
-    .btn.warning {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: rgba(245, 158, 11, 0.4);
-      color: #fcd34d;
-    }
-
-    .btn.danger {
-      background: rgba(244, 63, 94, 0.16);
-      border-color: rgba(244, 63, 94, 0.4);
-      color: #fda4af;
-    }
-
-    .btn.active {
-      background: rgba(56, 189, 248, 0.25);
-      border-color: var(--accent-blue);
-      color: #fff;
-    }
-
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--bg-card);
-      padding: 9px 12px;
-      border-radius: 9px;
-      font-size: 12px;
-    }
-
-    .switch {
-      position: relative;
-      width: 38px;
-      height: 20px;
-    }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute;
-      inset: 0;
-      background: #334155;
-      border-radius: 20px;
-      cursor: pointer;
-      transition: 0.25s;
-    }
-    .slider::before {
-      content: "";
-      position: absolute;
-      width: 14px;
-      height: 14px;
-      left: 3px;
-      bottom: 3px;
-      background: #fff;
-      border-radius: 50%;
-      transition: 0.25s;
-    }
-    input:checked + .slider { background: var(--accent-blue); }
-    input:checked + .slider::before { transform: translateX(18px); }
-
-    /* Inspector Card */
-    .inspector-panel {
-      width: 275px;
-      padding: 16px;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .inspector-panel.hidden {
-      opacity: 0;
-      transform: translateX(12px);
-      pointer-events: none;
-    }
-
-    .inspector-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border-glass);
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-    }
-
-    .badge-status {
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 99px;
-      text-transform: uppercase;
-    }
-    .badge-status.free {
-      background: rgba(16, 185, 129, 0.2);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-    }
-    .badge-status.occupied {
-      background: rgba(244, 63, 94, 0.2);
-      color: #fda4af;
-      border: 1px solid rgba(244, 63, 94, 0.4);
-    }
-
-    .info-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      margin-bottom: 8px;
-    }
-    .info-row span:first-child { color: var(--text-secondary); }
-    .info-row span:last-child {
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 500;
-    }
-
-    /* Bottom Bar: Camera Presets & Activity Log */
-    .bottom-bar {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .camera-bar {
-      padding: 8px;
-      display: flex;
-      gap: 6px;
-    }
-
-    .log-feed {
-      padding: 10px 14px;
-      min-width: 310px;
-      max-width: 380px;
-      font-size: 11.5px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .log-indicator {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-emerald);
-      box-shadow: 0 0 8px var(--accent-emerald);
-      flex-shrink: 0;
-    }
-
-    #log-text {
-      color: #e2e8f0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Hover Tooltip */
-    #hover-tooltip {
-      position: fixed;
-      z-index: 20;
-      pointer-events: none;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 11.5px;
-      color: #f8fafc;
-      transform: translate(14px, 14px);
-      display: none;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
-    }
-  </style>
+  <title>Smart Parking 3D — Monitoring Parkir Real-time</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
 <body>
-  <div id="canvas-container"></div>
+  <canvas id="scene-canvas"></canvas>
 
-  <div id="hover-tooltip"></div>
+  <!-- TOP BAR -->
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="logo">P</div>
+      <div class="brand-text">
+        <h1>Smart Parking 3D</h1>
+        <p>Monitoring parkir real-time</p>
+      </div>
+    </div>
+    <div class="clock">
+      <strong id="sim-clock">--:--:--</strong>
+      <small id="sim-date">&nbsp;</small>
+    </div>
+    <div class="speed" id="speed-group" title="Kecepatan waktu simulasi (Spasi = pause)">
+      <button data-speed="0">⏸</button>
+      <button data-speed="1">1×</button>
+      <button data-speed="60">60×</button>
+      <button data-speed="600">600×</button>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-panel-left" title="Panel kiri">◧</button>
+      <button class="icon-btn" id="btn-panel-right" title="Dashboard">◨</button>
+    </div>
+  </header>
 
-  <div class="hud-layer">
-    <!-- Top Bar -->
-    <div class="top-bar">
-      <div class="glass brand-box">
-        <div class="brand-badge">P</div>
-        <div class="brand-title">
-          <h1>SmartParking 3D</h1>
-          <p>Simulasi Arsitektur & Manajemen Parkir Otomatis</p>
-        </div>
+  <!-- PANEL KIRI -->
+  <aside class="panel left glass" id="panel-left">
+    <div class="tabs">
+      <button class="tab active" data-tab="ops">Operasi</button>
+      <button class="tab" data-tab="vehicles">Kendaraan <span class="badge" id="badge-vehicles">0</span></button>
+      <button class="tab" data-tab="log">Log</button>
+    </div>
+
+    <section class="tab-body active" id="tab-ops">
+      <h3>Kendaraan Masuk</h3>
+      <div class="seg" id="type-seg">
+        <button data-type="car" class="active">🚗 Mobil</button>
+        <button data-type="moto">🏍️ Motor</button>
       </div>
 
-      <div class="glass stats-bar">
-        <div class="stat-item">
-          <div class="stat-label"><span class="dot car"></span>Slot Mobil</div>
-          <div class="stat-value" id="stat-car">0 / 8</div>
+      <label class="field">
+        <span>Plat nomor <em>(kosongkan = acak)</em></span>
+        <div class="input-row">
+          <input id="plate-input" placeholder="E 1234 AB" maxlength="12" autocomplete="off" spellcheck="false" />
+          <button class="icon-btn" id="btn-random-plate" title="Buat plat acak">🎲</button>
         </div>
-        <div class="stat-item">
-          <div class="stat-label"><span class="dot moto"></span>Slot Motor</div>
-          <div class="stat-value" id="stat-moto">0 / 10</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label"><span class="dot rev"></span>Pendapatan</div>
-          <div class="stat-value" id="stat-revenue">Rp 0</div>
-        </div>
+      </label>
+
+      <label class="field">
+        <span>Slot parkir</span>
+        <select id="slot-select"></select>
+      </label>
+
+      <button id="btn-enter" class="btn primary block">Masukkan Kendaraan</button>
+      <div class="queue" id="queue-info"></div>
+
+      <h3>Simulasi &amp; Tampilan</h3>
+      <label class="switch"><input type="checkbox" id="chk-auto" /><i></i><span>Lalu lintas otomatis (acak)</span></label>
+      <label class="switch"><input type="checkbox" id="chk-labels" checked /><i></i><span>Label plat &amp; slot</span></label>
+      <label class="switch"><input type="checkbox" id="chk-orbit" /><i></i><span>Orbit kamera otomatis</span></label>
+
+      <h3>Tarif Parkir</h3>
+      <table class="tariff" id="tariff"></table>
+
+      <div class="btn-row">
+        <button class="btn" id="btn-export">⬇ Ekspor CSV</button>
+        <button class="btn danger" id="btn-reset">Reset data</button>
+      </div>
+    </section>
+
+    <section class="tab-body" id="tab-vehicles">
+      <input id="search-input" class="search" placeholder="Cari plat atau slot…  ( / )" autocomplete="off" spellcheck="false" />
+      <ul id="vehicle-list" class="vlist"></ul>
+    </section>
+
+    <section class="tab-body" id="tab-log">
+      <ul id="log-list" class="loglist"></ul>
+    </section>
+  </aside>
+
+  <!-- PANEL KANAN -->
+  <aside class="panel right" id="panel-right">
+    <div class="card glass">
+      <div class="kpi main">
+        <span>Pendapatan hari ini</span>
+        <strong id="kpi-revenue">Rp 0</strong>
+        <small id="kpi-revenue-split"></small>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><span>Okupansi</span><strong id="kpi-occ">0%</strong></div>
+        <div class="kpi"><span>Di area</span><strong id="kpi-inlot">0</strong></div>
+        <div class="kpi"><span>Masuk</span><strong id="kpi-in">0</strong></div>
+        <div class="kpi"><span>Keluar</span><strong id="kpi-out">0</strong></div>
       </div>
     </div>
 
-    <!-- Middle Area -->
-    <div class="middle-area">
-      <!-- Left Control Panel -->
-      <div class="glass control-panel">
-        <div>
-          <div class="section-title">Simulasi Kendaraan</div>
-          <div class="btn-grid">
-            <button class="btn primary" id="btn-spawn-car">+ Mobil Masuk</button>
-            <button class="btn warning" id="btn-spawn-moto">+ Motor Masuk</button>
-            <button class="btn" id="btn-exit-random">Keluarkan Acak</button>
-            <button class="btn danger" id="btn-reset">Reset Area</button>
-          </div>
-        </div>
-
-        <div>
-          <div class="section-title">Otomasi & Lingkungan</div>
-          <div style="display: flex; flex-direction: column; gap: 8px;">
-            <div class="toggle-row">
-              <span>Auto Traffic Simulator</span>
-              <label class="switch">
-                <input type="checkbox" id="toggle-auto" checked />
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="toggle-row">
-              <span>Mode Malam (PJU & Lampu)</span>
-              <label class="switch">
-                <input type="checkbox" id="toggle-night" />
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="toggle-row">
-              <span>Palang Portal Manual</span>
-              <button class="btn" id="btn-gate-toggle" style="padding: 4px 10px; font-size: 11px;">Buka/Tutup</button>
-            </div>
-          </div>
-        </div>
+    <div class="card glass">
+      <h3>Kapasitas</h3>
+      <div class="cap">
+        <div class="cap-head"><span>🚗 Mobil</span><b id="cap-car">0 / 0</b></div>
+        <div class="meter"><i id="meter-car"></i></div>
       </div>
-
-      <!-- Right Slot Inspector -->
-      <div class="glass inspector-panel hidden" id="inspector-panel">
-        <div class="inspector-header">
-          <strong id="insp-title" style="font-size: 14px;">Slot A-01</strong>
-          <span class="badge-status free" id="insp-status">Tersedia</span>
-        </div>
-        <div id="insp-body">
-          <div class="info-row"><span>Zona</span><span id="insp-zone">Mobil Umum</span></div>
-          <div class="info-row"><span>Plat Nomor</span><span id="insp-plate">-</span></div>
-          <div class="info-row"><span>Waktu Masuk</span><span id="insp-time">-</span></div>
-          <div class="info-row"><span>Estimasi Tarif</span><span id="insp-fee">Rp 0</span></div>
-        </div>
-        <button class="btn danger" id="btn-insp-release" style="width: 100%; margin-top: 10px; display: none;">
-          Keluarkan Kendaraan Ini
-        </button>
+      <div class="cap">
+        <div class="cap-head"><span>🏍️ Motor</span><b id="cap-moto">0 / 0</b></div>
+        <div class="meter"><i id="meter-moto"></i></div>
       </div>
+      <div class="legend"><span class="dot free"></span>Kosong <span class="dot occupied"></span>Terisi <span class="dot closed"></span>Ditutup</div>
     </div>
 
-    <!-- Bottom Bar -->
-    <div class="bottom-bar">
-      <div class="glass camera-bar">
-        <button class="btn active" data-cam="overview">Overview</button>
-        <button class="btn" data-cam="gate">Gerbang & Pos</button>
-        <button class="btn" data-cam="cars">Zona Mobil</button>
-        <button class="btn" data-cam="motos">Kanopi Motor</button>
-        <button class="btn" data-cam="top">Denah Atas</button>
-      </div>
-
-      <div class="glass log-feed">
-        <div class="log-indicator"></div>
-        <span id="log-text">Sistem SmartParking 3D siap beroperasi. Klik slot untuk inspeksi.</span>
-      </div>
+    <div class="card glass">
+      <h3>Tren Okupansi <small>Mobil <i class="sw car"></i> Motor <i class="sw moto"></i></small></h3>
+      <canvas id="chart"></canvas>
     </div>
-  </div>
+
+    <div class="card glass" id="inspector" hidden></div>
+  </aside>
+
+  <!-- TOOLBAR BAWAH -->
+  <nav class="toolbar glass">
+    <button data-cam="overview" title="Overview (1)">Overview</button>
+    <button data-cam="cars" title="Area mobil (2)">Mobil</button>
+    <button data-cam="motos" title="Area motor (3)">Motor</button>
+    <button data-cam="gate" title="Gerbang (4)">Gerbang</button>
+    <button data-cam="top" title="Tampak atas (5)">Atas</button>
+    <span class="sep"></span>
+    <button id="btn-follow" title="Kamera mengikuti kendaraan terpilih (F)">Ikuti</button>
+    <button id="btn-night" title="Siang / malam (N)">🌙 Malam</button>
+    <button id="btn-fullscreen" title="Layar penuh">⛶</button>
+  </nav>
+
+  <div class="hint">Klik kendaraan / slot · Dobel klik = fokus · <kbd>1</kbd>–<kbd>5</kbd> kamera · <kbd>N</kbd> malam · <kbd>Spasi</kbd> pause · <kbd>A</kbd> otomatis · <kbd>/</kbd> cari</div>
+
+  <div id="receipt" class="glass" hidden></div>
+  <div id="toasts"></div>
+  <div id="tooltip" hidden></div>
 
   <script type="module" src="/src/main.js"></script>
 </body>
