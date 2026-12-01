@@ -1,60 +1,84 @@
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-export function createSceneContext(canvas) {
+export function createProceduralAsphaltTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#1e242b';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Noise butiran aspal
+  for (let i = 0; i < 18000; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    const shade = Math.floor(22 + Math.random() * 28);
+    ctx.fillStyle = `rgb(${shade},${shade + 3},${shade + 7})`;
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(8, 8);
+  texture.anisotropy = 8;
+  return texture;
+}
+
+export function initScene(container) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x87ceeb);
-  scene.fog = new THREE.Fog(0x87ceeb, 50, 125);
+  scene.background = new THREE.Color(0xdbeafe);
+  scene.fog = new THREE.FogExp2(0xdbeafe, 0.0085);
 
-  const camera = new THREE.PerspectiveCamera(
-    52,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    250
-  );
-  camera.position.set(24, 19, 28);
-
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
+  container.appendChild(renderer.domElement);
 
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.06;
-  controls.maxPolarAngle = Math.PI / 2 - 0.04;
-  controls.minDistance = 6;
-  controls.maxDistance = 65;
-  controls.target.set(0, 0.5, -1);
-
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
-  scene.add(ambientLight);
-
-  const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x334155, 0.45);
+  // Pencahayaan Utama (Matahari / Bulan)
+  const hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x334155, 0.85);
+  hemiLight.position.set(0, 40, 0);
   scene.add(hemiLight);
 
-  const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.5);
-  dirLight.position.set(20, 32, 18);
-  dirLight.castShadow = true;
-  dirLight.shadow.mapSize.set(2048, 2048);
-  dirLight.shadow.camera.near = 2;
-  dirLight.shadow.camera.far = 90;
-  const bound = 28;
-  dirLight.shadow.camera.left = -bound;
-  dirLight.shadow.camera.right = bound;
-  dirLight.shadow.camera.top = bound;
-  dirLight.shadow.camera.bottom = -bound;
-  dirLight.shadow.bias = -0.0005;
-  scene.add(dirLight);
+  const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.8);
+  sunLight.position.set(28, 42, 24);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.width = 2048;
+  sunLight.shadow.mapSize.height = 2048;
+  sunLight.shadow.camera.near = 5;
+  sunLight.shadow.camera.far = 110;
+  const d = 34;
+  sunLight.shadow.camera.left = -d;
+  sunLight.shadow.camera.right = d;
+  sunLight.shadow.camera.top = d;
+  sunLight.shadow.camera.bottom = -d;
+  sunLight.shadow.bias = -0.0005;
+  scene.add(sunLight);
 
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
+  function setNightMode(isNight) {
+    if (isNight) {
+      scene.background.setHex(0x070b14);
+      scene.fog.color.setHex(0x070b14);
+      hemiLight.intensity = 0.22;
+      hemiLight.color.setHex(0x1e3a8a);
+      sunLight.intensity = 0.25;
+      sunLight.color.setHex(0x93c5fd);
+      renderer.toneMappingExposure = 1.15;
+    } else {
+      scene.background.setHex(0xdbeafe);
+      scene.fog.color.setHex(0xdbeafe);
+      hemiLight.intensity = 0.85;
+      hemiLight.color.setHex(0xf0f9ff);
+      sunLight.intensity = 1.8;
+      sunLight.color.setHex(0xfffbeb);
+      renderer.toneMappingExposure = 1.05;
+    }
+  }
 
-  return { scene, camera, renderer, controls, ambientLight, hemiLight, dirLight };
+  return { scene, renderer, sunLight, hemiLight, setNightMode };
 }
