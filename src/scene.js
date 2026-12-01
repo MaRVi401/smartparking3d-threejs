@@ -9,7 +9,6 @@ export function createProceduralAsphaltTexture() {
   ctx.fillStyle = '#1e242b';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Noise butiran aspal
   for (let i = 0; i < 18000; i++) {
     const x = Math.random() * 512;
     const y = Math.random() * 512;
@@ -40,7 +39,6 @@ export function initScene(container) {
   renderer.toneMappingExposure = 1.05;
   container.appendChild(renderer.domElement);
 
-  // Pencahayaan Utama (Matahari / Bulan)
   const hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x334155, 0.85);
   hemiLight.position.set(0, 40, 0);
   scene.add(hemiLight);
@@ -62,18 +60,20 @@ export function initScene(container) {
 
   function setNightMode(isNight) {
     if (isNight) {
-      scene.background.setHex(0x070b14);
-      scene.fog.color.setHex(0x070b14);
-      hemiLight.intensity = 0.22;
-      hemiLight.color.setHex(0x1e3a8a);
-      sunLight.intensity = 0.25;
+      scene.background.setHex(0x050811);
+      scene.fog.color.setHex(0x050811);
+      hemiLight.intensity = 0.32;
+      hemiLight.color.setHex(0x38bdf8);
+      hemiLight.groundColor.setHex(0x1e293b);
+      sunLight.intensity = 0.28;
       sunLight.color.setHex(0x93c5fd);
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.28;
     } else {
       scene.background.setHex(0xdbeafe);
       scene.fog.color.setHex(0xdbeafe);
       hemiLight.intensity = 0.85;
       hemiLight.color.setHex(0xf0f9ff);
+      hemiLight.groundColor.setHex(0x334155);
       sunLight.intensity = 1.8;
       sunLight.color.setHex(0xfffbeb);
       renderer.toneMappingExposure = 1.05;

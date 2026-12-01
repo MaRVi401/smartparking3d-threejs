@@ -13,6 +13,7 @@ const vehicles = [];
 let totalRevenue = 0;
 let manualGateOverride = false;
 let autoTrafficEnabled = true;
+let isNightMode = false;
 let autoSpawnTimer = 2.5;
 
 const VEHICLE_COLORS = [0x38bdf8, 0xf43f5e, 0xf8fafc, 0x94a3b8, 0x10b981, 0xf59e0b, 0xa855f7];
@@ -26,6 +27,15 @@ function generatePlate() {
 
 function logActivity(msg) {
   document.getElementById('log-text').textContent = msg;
+}
+
+function applyVehicleNightLighting(mesh, night) {
+  if (mesh.userData.beamGlow) {
+    mesh.userData.beamGlow.material.opacity = night ? 0.22 : 0.0;
+  }
+  if (mesh.userData.headMat) {
+    mesh.userData.headMat.emissiveIntensity = night ? 3.2 : 1.2;
+  }
 }
 
 function updateStatsUI() {
@@ -53,7 +63,6 @@ function updateSlotLED(slot) {
   }
 }
 
-// Menyusun jalur masuk dari gerbang selatan menuju slot tujuan
 function buildEntryPath(slot) {
   if (slot.type === 'car') {
     return [
@@ -74,7 +83,6 @@ function buildEntryPath(slot) {
   }
 }
 
-// Menyusun jalur keluar dari slot menuju gerbang keluar (x = +5)
 function buildExitPath(slot) {
   if (slot.type === 'car') {
     return [
@@ -103,14 +111,14 @@ function spawnVehicle(type = 'car') {
     return;
   }
 
-  // Pilih slot kosong terdekat secara acak dari 3 teratas agar alami
   const slot = freeSlots[Math.floor(Math.random() * Math.min(3, freeSlots.length))];
   const color = VEHICLE_COLORS[Math.floor(Math.random() * VEHICLE_COLORS.length)];
   const mesh = type === 'car' ? createCarMesh(color) : createMotoMesh(color);
 
   mesh.position.set(-5.0, 0, 24.5);
-  mesh.rotation.y = Math.PI; // Menghadap utara (-Z)
+  mesh.rotation.y = Math.PI;
   scene.add(mesh);
+  applyVehicleNightLighting(mesh, isNightMode);
 
   const vehicle = {
     id: crypto.randomUUID(),
@@ -118,11 +126,11 @@ function spawnVehicle(type = 'car') {
     plate: generatePlate(),
     mesh,
     slot,
-    state: 'entering', // 'entering' | 'parked' | 'exiting'
+    state: 'entering',
     waypoints: buildEntryPath(slot),
     speed: type === 'car' ? 8.2 : 7.4,
     parkedAt: null,
-    stayDuration: 14 + Math.random() * 18 // Otomatis keluar setelah beberapa saat jika auto traffic aktif
+    stayDuration: 14 + Math.random() * 18
   };
 
   slot.reserved = true;
@@ -161,7 +169,6 @@ const { updateInspectorUI } = initInteraction({
   onReleaseVehicle: releaseVehicle
 });
 
-// Event Listeners UI
 document.getElementById('btn-spawn-car').addEventListener('click', () => spawnVehicle('car'));
 document.getElementById('btn-spawn-moto').addEventListener('click', () => spawnVehicle('moto'));
 
@@ -196,10 +203,15 @@ document.getElementById('toggle-auto').addEventListener('change', (e) => {
 });
 
 document.getElementById('toggle-night').addEventListener('change', (e) => {
-  const isNight = e.target.checked;
-  setNightMode(isNight);
-  toggleStreetLights(isNight);
-  logActivity(`Mode pencahayaan diubah ke ${isNight ? 'Malam (PJU Aktif)' : 'Siang'}.`);
+  isNightMode = e.target.checked;
+  setNightMode(isNightMode);
+  toggleStreetLights(isNightMode);
+
+  vehicles.forEach(v => {
+    applyVehicleNightLighting(v.mesh, isNightMode);
+  });
+
+  logActivity(`Mode: ${isNightMode ? 'Malam' : 'Siang'}`);
 });
 
 document.getElementById('btn-gate-toggle').addEventListener('click', () => {
@@ -207,7 +219,6 @@ document.getElementById('btn-gate-toggle').addEventListener('click', () => {
   logActivity(`Palang portal ${manualGateOverride ? 'dikunci terbuka secara manual' : 'kembali ke mode sensor otomatis'}.`);
 });
 
-// Helper Rotasi Sudut Terpendek
 function lerpAngle(a, b, t) {
   let diff = b - a;
   while (diff < -Math.PI) diff += Math.PI * 2;
@@ -215,7 +226,6 @@ function lerpAngle(a, b, t) {
   return a + diff * t;
 }
 
-// Update Pergerakan Kendaraan & Sensor Gerbang
 function updateSimulation(dt) {
   let entryTriggered = manualGateOverride;
   let exitTriggered = manualGateOverride;
@@ -223,7 +233,6 @@ function updateSimulation(dt) {
   for (let i = vehicles.length - 1; i >= 0; i--) {
     const v = vehicles[i];
 
-    // Cek jarak ke sensor gerbang masuk (-5, 16.5) dan keluar (+5, 16.5)
     const distEntry = Math.hypot(v.mesh.position.x - (-5.0), v.mesh.position.z - 16.5);
     const distExit = Math.hypot(v.mesh.position.x - 5.0, v.mesh.position.z - 16.5);
     if (distEntry < 5.2) entryTriggered = true;
@@ -247,7 +256,6 @@ function updateSimulation(dt) {
           v.mesh.position.x += (dx / dist) * step;
           v.mesh.position.z += (dz / dist) * step;
 
-          // Putar roda kendaraan
           v.mesh.userData.wheels?.forEach(w => {
             w.rotation.x += step * 2.6;
           });
@@ -275,7 +283,6 @@ function updateSimulation(dt) {
     }
   }
 
-  // Animasi Rotasi Palang Portal (0 rad = tertutup horizontal, 1.42 rad = terbuka ke atas)
   entryGate.targetAngle = entryTriggered ? -1.42 : 0;
   exitGate.targetAngle = exitTriggered ? 1.42 : 0;
 
@@ -285,7 +292,6 @@ function updateSimulation(dt) {
   entryGate.pivot.rotation.z = entryGate.currentAngle;
   exitGate.pivot.rotation.z = exitGate.currentAngle;
 
-  // Auto Traffic Spawner
   if (autoTrafficEnabled) {
     autoSpawnTimer -= dt;
     if (autoSpawnTimer <= 0) {
@@ -296,12 +302,10 @@ function updateSimulation(dt) {
   }
 }
 
-// Spawn 3 kendaraan awal agar scene langsung hidup saat dibuka
 spawnVehicle('car');
 setTimeout(() => spawnVehicle('moto'), 900);
 setTimeout(() => spawnVehicle('car'), 1800);
 
-// Animation Loop
 const clock = new THREE.Clock();
 let uiSyncTimer = 0;
 
@@ -312,16 +316,17 @@ function animate() {
   updateSimulation(dt);
   updateCamera(dt);
 
-  // Animasi Pulse Halus pada LED Slot
   const pulse = 1 + Math.sin(clock.elapsedTime * 4) * 0.08;
-  slots.forEach(s => {
-    s.ledMesh.scale.setScalar(pulse);
-  });
+  for (let i = 0; i < slots.length; i++) {
+    slots[i].ledMesh.scale.setScalar(pulse);
+  }
 
   uiSyncTimer += dt;
   if (uiSyncTimer >= 0.5) {
     uiSyncTimer = 0;
-    updateInspectorUI();
+    if (!document.getElementById('inspector-panel').classList.contains('hidden')) {
+      updateInspectorUI();
+    }
   }
 
   renderer.render(scene, camera);
