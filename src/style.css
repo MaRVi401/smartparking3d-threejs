@@ -1073,3 +1073,121 @@ select option {
     gap: 8px;
   }
 }
+
+/* MODAL PANDUAN KONTROL & PINTASAN */
+.help-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 10, 18, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.help-backdrop[hidden] {
+  display: none;
+}
+
+.help-card {
+  width: min(370px, calc(100vw - 32px));
+  padding: 18px 20px;
+  border-radius: 16px;
+}
+
+.help-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.help-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.help-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 13px;
+}
+
+.help-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.help-list li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.help-list b {
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.help-list kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-family: inherit;
+  font-weight: 600;
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 5px;
+}
+
+/* TOMBOL FLOATING BANTUAN (?) POJOK KANAN BAWAH */
+.fab-help {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 35;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  font-size: 16px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.fab-help:hover {
+  transform: translateY(-2px) scale(1.04);
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #38bdf8;
+}
+
+.fab-help:active {
+  transform: scale(0.96);
+}
+
+/* Responsif layar kecil agar tidak bertabrakan dengan toolbar bawah */
+@media (max-width: 768px) {
+  .fab-help {
+    right: 12px;
+    bottom: 66px;
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+}

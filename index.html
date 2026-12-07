@@ -1,152 +1,263 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="https://static.vecteezy.com/system/resources/previews/016/774/645/non_2x/3d-parking-icon-on-transparent-background-free-png.png" type="image/png">
-  <title>Smart Parking 3D — Monitoring Parkir Real-time</title>
-</head>
-<body>
-  <canvas id="scene-canvas"></canvas>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      href="https://static.vecteezy.com/system/resources/previews/016/774/645/non_2x/3d-parking-icon-on-transparent-background-free-png.png"
+      type="image/png"
+    />
+    <title>Smart Parking 3D — Monitoring Parkir Real-time</title>
+  </head>
+  <body>
+    <canvas id="scene-canvas"></canvas>
 
-  <!-- TOP BAR -->
-  <header class="topbar glass">
-    <div class="brand">
-      <div class="logo">P</div>
-      <div class="brand-text">
-        <h1>Smart Parking 3D</h1>
-        <p>Monitoring parkir real-time</p>
-      </div>
-    </div>
-    <div class="clock">
-      <strong id="sim-clock">--:--:--</strong>
-      <small id="sim-date">&nbsp;</small>
-    </div>
-    <div class="speed" id="speed-group" title="Kecepatan waktu simulasi (Spasi = pause)">
-      <button data-speed="0">⏸</button>
-      <button data-speed="1">1×</button>
-      <button data-speed="60">60×</button>
-      <button data-speed="600">600×</button>
-    </div>
-    <div class="top-actions">
-      <button class="icon-btn" id="btn-panel-left" title="Panel kiri">◧</button>
-      <button class="icon-btn" id="btn-panel-right" title="Dashboard">◨</button>
-    </div>
-  </header>
-
-  <!-- PANEL KIRI -->
-  <aside class="panel left glass" id="panel-left">
-    <div class="tabs">
-      <button class="tab active" data-tab="ops">Operasi</button>
-      <button class="tab" data-tab="vehicles">Kendaraan <span class="badge" id="badge-vehicles">0</span></button>
-      <button class="tab" data-tab="log">Log</button>
-    </div>
-
-    <section class="tab-body active" id="tab-ops">
-      <h3>Kendaraan Masuk</h3>
-      <div class="seg" id="type-seg">
-        <button data-type="car" class="active">🚗 Mobil</button>
-        <button data-type="moto">🏍️ Motor</button>
-      </div>
-
-      <label class="field">
-        <span>Plat nomor <em>(kosongkan = acak)</em></span>
-        <div class="input-row">
-          <input id="plate-input" placeholder="E 1234 AB" maxlength="12" autocomplete="off" spellcheck="false" />
-          <button class="icon-btn" id="btn-random-plate" title="Buat plat acak">🎲</button>
+    <!-- TOP BAR -->
+    <header class="topbar glass">
+      <div class="brand">
+        <div class="logo">P</div>
+        <div class="brand-text">
+          <h1>Smart Parking 3D</h1>
+          <p>Monitoring parkir real-time</p>
         </div>
-      </label>
-
-      <label class="field">
-        <span>Slot parkir</span>
-        <select id="slot-select"></select>
-      </label>
-
-      <button id="btn-enter" class="btn primary block">Masukkan Kendaraan</button>
-      <div class="queue" id="queue-info"></div>
-
-      <h3>Simulasi &amp; Tampilan</h3>
-      <label class="switch"><input type="checkbox" id="chk-auto" /><i></i><span>Lalu lintas otomatis (acak)</span></label>
-      <label class="switch"><input type="checkbox" id="chk-labels" checked /><i></i><span>Label plat &amp; slot</span></label>
-      <label class="switch"><input type="checkbox" id="chk-orbit" /><i></i><span>Orbit kamera otomatis</span></label>
-
-      <h3>Tarif Parkir</h3>
-      <table class="tariff" id="tariff"></table>
-
-      <div class="btn-row">
-        <button class="btn" id="btn-export">⬇ Ekspor CSV</button>
-        <button class="btn danger" id="btn-reset">Reset data</button>
       </div>
-    </section>
-
-    <section class="tab-body" id="tab-vehicles">
-      <input id="search-input" class="search" placeholder="Cari plat atau slot…  ( / )" autocomplete="off" spellcheck="false" />
-      <ul id="vehicle-list" class="vlist"></ul>
-    </section>
-
-    <section class="tab-body" id="tab-log">
-      <ul id="log-list" class="loglist"></ul>
-    </section>
-  </aside>
-
-  <!-- PANEL KANAN -->
-  <aside class="panel right" id="panel-right">
-    <div class="card glass">
-      <div class="kpi main">
-        <span>Pendapatan hari ini</span>
-        <strong id="kpi-revenue">Rp 0</strong>
-        <small id="kpi-revenue-split"></small>
+      <div class="clock">
+        <strong id="sim-clock">--:--:--</strong>
+        <small id="sim-date">&nbsp;</small>
       </div>
-      <div class="kpi-grid">
-        <div class="kpi"><span>Okupansi</span><strong id="kpi-occ">0%</strong></div>
-        <div class="kpi"><span>Di area</span><strong id="kpi-inlot">0</strong></div>
-        <div class="kpi"><span>Masuk</span><strong id="kpi-in">0</strong></div>
-        <div class="kpi"><span>Keluar</span><strong id="kpi-out">0</strong></div>
+      <div
+        class="speed"
+        id="speed-group"
+        title="Kecepatan waktu simulasi (Spasi = pause)"
+      >
+        <button data-speed="0">⏸</button>
+        <button data-speed="1">1×</button>
+        <button data-speed="60">60×</button>
+        <button data-speed="600">600×</button>
+      </div>
+      <div class="top-actions">
+        <button
+          class="icon-btn"
+          id="btn-help"
+          title="Panduan kontrol &amp; pintasan (?)"
+        >
+          ?
+        </button>
+        <button class="icon-btn" id="btn-panel-left" title="Panel kiri">
+          ◧
+        </button>
+        <button class="icon-btn" id="btn-panel-right" title="Dashboard">
+          ◨
+        </button>
+      </div>
+    </header>
+
+    <!-- PANEL KIRI -->
+    <aside class="panel left glass" id="panel-left">
+      <div class="tabs">
+        <button class="tab active" data-tab="ops">Operasi</button>
+        <button class="tab" data-tab="vehicles">
+          Kendaraan <span class="badge" id="badge-vehicles">0</span>
+        </button>
+        <button class="tab" data-tab="log">Log</button>
+      </div>
+
+      <section class="tab-body active" id="tab-ops">
+        <h3>Kendaraan Masuk</h3>
+        <div class="seg" id="type-seg">
+          <button data-type="car" class="active">🚗 Mobil</button>
+          <button data-type="moto">🏍️ Motor</button>
+        </div>
+
+        <label class="field">
+          <span>Plat nomor <em>(kosongkan = acak)</em></span>
+          <div class="input-row">
+            <input
+              id="plate-input"
+              placeholder="E 1234 AB"
+              maxlength="12"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button
+              class="icon-btn"
+              id="btn-random-plate"
+              title="Buat plat acak"
+            >
+              🎲
+            </button>
+          </div>
+        </label>
+
+        <label class="field">
+          <span>Slot parkir</span>
+          <select id="slot-select"></select>
+        </label>
+
+        <button id="btn-enter" class="btn primary block">
+          Masukkan Kendaraan
+        </button>
+        <div class="queue" id="queue-info"></div>
+
+        <h3>Simulasi &amp; Tampilan</h3>
+        <label class="switch"
+          ><input type="checkbox" id="chk-auto" /><i></i
+          ><span>Lalu lintas otomatis (acak)</span></label
+        >
+        <label class="switch"
+          ><input type="checkbox" id="chk-labels" checked /><i></i
+          ><span>Label plat &amp; slot</span></label
+        >
+        <label class="switch"
+          ><input type="checkbox" id="chk-orbit" /><i></i
+          ><span>Orbit kamera otomatis</span></label
+        >
+
+        <h3>Tarif Parkir</h3>
+        <table class="tariff" id="tariff"></table>
+
+        <div class="btn-row">
+          <button class="btn" id="btn-export">⬇ Ekspor CSV</button>
+          <button class="btn danger" id="btn-reset">Reset data</button>
+        </div>
+      </section>
+
+      <section class="tab-body" id="tab-vehicles">
+        <input
+          id="search-input"
+          class="search"
+          placeholder="Cari plat atau slot…  ( / )"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <ul id="vehicle-list" class="vlist"></ul>
+      </section>
+
+      <section class="tab-body" id="tab-log">
+        <ul id="log-list" class="loglist"></ul>
+      </section>
+    </aside>
+
+    <!-- PANEL KANAN -->
+    <aside class="panel right" id="panel-right">
+      <div class="card glass">
+        <div class="kpi main">
+          <span>Pendapatan hari ini</span>
+          <strong id="kpi-revenue">Rp 0</strong>
+          <small id="kpi-revenue-split"></small>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <span>Okupansi</span><strong id="kpi-occ">0%</strong>
+          </div>
+          <div class="kpi">
+            <span>Di area</span><strong id="kpi-inlot">0</strong>
+          </div>
+          <div class="kpi">
+            <span>Masuk</span><strong id="kpi-in">0</strong>
+          </div>
+          <div class="kpi">
+            <span>Keluar</span><strong id="kpi-out">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card glass">
+        <h3>Kapasitas</h3>
+        <div class="cap">
+          <div class="cap-head">
+            <span>🚗 Mobil</span><b id="cap-car">0 / 0</b>
+          </div>
+          <div class="meter"><i id="meter-car"></i></div>
+        </div>
+        <div class="cap">
+          <div class="cap-head">
+            <span>🏍️ Motor</span><b id="cap-moto">0 / 0</b>
+          </div>
+          <div class="meter"><i id="meter-moto"></i></div>
+        </div>
+        <div class="legend">
+          <span class="dot free"></span>Kosong
+          <span class="dot occupied"></span>Terisi
+          <span class="dot closed"></span>Ditutup
+        </div>
+      </div>
+
+      <div class="card glass">
+        <h3>
+          Tren Okupansi
+          <small
+            >Mobil <i class="sw car"></i> Motor <i class="sw moto"></i
+          ></small>
+        </h3>
+        <canvas id="chart"></canvas>
+      </div>
+
+      <div class="card glass" id="inspector" hidden></div>
+    </aside>
+
+    <!-- TOOLBAR BAWAH (BERSIH & SIMETRIS) -->
+    <nav class="toolbar glass">
+      <button data-cam="overview" title="Overview (1)">Overview</button>
+      <button data-cam="cars" title="Area mobil (2)">Mobil</button>
+      <button data-cam="motos" title="Area motor (3)">Motor</button>
+      <button data-cam="gate" title="Gerbang (4)">Gerbang</button>
+      <button data-cam="top" title="Tampak atas (5)">Atas</button>
+      <button data-cam="supermarket" title="Preview Mini Market">
+        Mini Market
+      </button>
+      <span class="sep"></span>
+      <button id="btn-follow" title="Kamera mengikuti kendaraan terpilih (F)">
+        Ikuti
+      </button>
+      <button id="btn-night" title="Siang / malam (N)">🌙 Malam</button>
+      <button id="btn-fullscreen" title="Layar penuh">⛶</button>
+    </nav>
+    <!-- TOMBOL BANTUAN POJOK KANAN BAWAH -->
+    <button
+      id="btn-help-fab"
+      class="fab-help glass"
+      title="Panduan kontrol &amp; pintasan (?)"
+      aria-label="Buka panduan kontrol"
+    >
+      ?
+    </button>
+
+    <!-- MODAL PANDUAN KONTROL & PINTASAN -->
+    <div id="help-modal" class="help-backdrop" hidden>
+      <div
+        class="help-card glass"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="help-title"
+      >
+        <div class="help-head">
+          <h3 id="help-title">Kontrol &amp; Pintasan</h3>
+          <button class="icon-btn" id="btn-close-help" title="Tutup (Esc)">
+            ✕
+          </button>
+        </div>
+        <ul class="help-list">
+          <li><span>Pilih kendaraan / slot</span><b>Klik kiri</b></li>
+          <li><span>Fokus kamera ke objek</span><b>Dobel klik</b></li>
+          <li>
+            <span>Pindah sudut kamera</span
+            ><span><kbd>1</kbd> – <kbd>5</kbd></span>
+          </li>
+          <li><span>Ikuti kendaraan terpilih</span><kbd>F</kbd></li>
+          <li><span>Mode siang / malam</span><kbd>N</kbd></li>
+          <li><span>Pause / lanjut simulasi</span><kbd>Spasi</kbd></li>
+          <li><span>Lalu lintas otomatis</span><kbd>A</kbd></li>
+          <li><span>Cari plat nomor / slot</span><kbd>/</kbd></li>
+        </ul>
       </div>
     </div>
 
-    <div class="card glass">
-      <h3>Kapasitas</h3>
-      <div class="cap">
-        <div class="cap-head"><span>🚗 Mobil</span><b id="cap-car">0 / 0</b></div>
-        <div class="meter"><i id="meter-car"></i></div>
-      </div>
-      <div class="cap">
-        <div class="cap-head"><span>🏍️ Motor</span><b id="cap-moto">0 / 0</b></div>
-        <div class="meter"><i id="meter-moto"></i></div>
-      </div>
-      <div class="legend"><span class="dot free"></span>Kosong <span class="dot occupied"></span>Terisi <span class="dot closed"></span>Ditutup</div>
-    </div>
+    <div id="receipt" class="glass" hidden></div>
+    <div id="toasts"></div>
+    <div id="tooltip" hidden></div>
 
-    <div class="card glass">
-      <h3>Tren Okupansi <small>Mobil <i class="sw car"></i> Motor <i class="sw moto"></i></small></h3>
-      <canvas id="chart"></canvas>
-    </div>
-
-    <div class="card glass" id="inspector" hidden></div>
-  </aside>
-
-    
-  <!-- TOOLBAR BAWAH -->
-  <nav class="toolbar glass">
-    <button data-cam="overview" title="Overview (1)">Overview</button>
-    <button data-cam="cars" title="Area mobil (2)">Mobil</button>
-    <button data-cam="motos" title="Area motor (3)">Motor</button>
-    <button data-cam="gate" title="Gerbang (4)">Gerbang</button>
-    <button data-cam="top" title="Tampak atas (5)">Atas</button>
-    <button data-cam="supermarket" title="Preview Mini Market">Mini Market</button>
-    <span class="sep"></span>
-    <button id="btn-follow" title="Kamera mengikuti kendaraan terpilih (F)">Ikuti</button>
-    <button id="btn-night" title="Siang / malam (N)">🌙 Malam</button>
-    <button id="btn-fullscreen" title="Layar penuh">⛶</button>
-  </nav>
-
-  <div class="hint">Klik kendaraan / slot · Dobel klik = fokus · <kbd>1</kbd>–<kbd>5</kbd> kamera · <kbd>N</kbd> malam · <kbd>Spasi</kbd> pause · <kbd>A</kbd> otomatis · <kbd>/</kbd> cari</div>
-
-  <div id="receipt" class="glass" hidden></div>
-  <div id="toasts"></div>
-  <div id="tooltip" hidden></div>
-
-  <script type="module" src="/src/main.js"></script>
-</body>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>
