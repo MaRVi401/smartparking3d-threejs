@@ -6,6 +6,10 @@ const PRESETS = {
   motos: { pos: new THREE.Vector3(15, 9.5, 13), target: new THREE.Vector3(9.5, 0.5, -3.5) },
   gate: { pos: new THREE.Vector3(1, 7.5, 31), target: new THREE.Vector3(1, 1, 9) },
   top: { pos: new THREE.Vector3(0, 50, 8), target: new THREE.Vector3(0, 0, 0) },
+  supermarket: {
+    pos: new THREE.Vector3(0, 10, -4),
+    target: new THREE.Vector3(0, 2.8, -25)
+  },
 };
 
 export function createCameraRig(camera, controls) {

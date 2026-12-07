@@ -562,7 +562,13 @@ export function createParkingObjects(scene) {
     bulb.position.y = 5.5;
     lamp.add(bulb);
 
-    const light = new THREE.PointLight(0xfde047, 0, 24);
+    // Cahaya lampu jalan lebih terang dan menjangkau area lebih luas.
+    const light = new THREE.PointLight(
+      0xfde047, // Warna kuning hangat
+      0,        // Intensitas awal, dikendalikan environment.js
+      32,       // Jangkauan cahaya
+      1.5       // Penurunan intensitas cahaya
+    );
     light.position.set(0, 5.2, 0);
     lamp.add(light);
 

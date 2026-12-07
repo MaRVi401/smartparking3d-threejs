@@ -36,16 +36,31 @@ export function createEnvironment({ scene, ambientLight, hemiLight, dirLight, la
   let factor = 0;
   let target = 0;
 
+  
   function apply(f) {
     scene.background.copy(dayBg).lerp(nightBg, f);
     scene.fog.color.copy(scene.background);
-    dirLight.intensity = lerp(1.5, 0.2, f);
-    ambientLight.intensity = lerp(0.65, 0.22, f);
-    hemiLight.intensity = lerp(0.45, 0.15, f);
-    lampLights.forEach((l) => { l.intensity = lerp(0, 22, f); });
-    lampBulbs.forEach((b) => { b.material.emissiveIntensity = lerp(0.35, 2.2, f); });
-    lightMats.head.emissiveIntensity = lerp(0.7, 2.6, f);
-    lightMats.tail.emissiveIntensity = lerp(0.6, 1.8, f);
+
+    // Pencahayaan lingkungan: siang tetap normal,
+    // malam dibuat lebih terang agar objek tetap terlihat.
+    dirLight.intensity = lerp(1.5, 0.3, f);
+    ambientLight.intensity = lerp(0.65, 0.34, f);
+    hemiLight.intensity = lerp(0.45, 0.25, f);
+
+    // Cahaya dari lampu jalan.
+    lampLights.forEach((l) => {
+      l.intensity = lerp(0, 36, f);
+    });
+
+    // Bola lampu dibuat lebih bercahaya.
+    lampBulbs.forEach((b) => {
+      b.material.emissiveIntensity = lerp(0.35, 3.2, f);
+    });
+
+    // Lampu kendaraan.
+    lightMats.head.emissiveIntensity = lerp(0.7, 2.8, f);
+    lightMats.tail.emissiveIntensity = lerp(0.6, 2.0, f);
+
     stars.material.opacity = f;
     stars.visible = f > 0.02;
   }
