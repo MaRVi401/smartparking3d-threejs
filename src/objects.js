@@ -204,16 +204,59 @@ function createSupermarket() {
   handle.position.set(0.72, 1.5, -7.42);
   shop.add(handle);
 
-  // Papan nama di atas fasad.
-  const sign = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.05, 0.28), darkMat);
+  
+  // Papan nama gedung POLINDRA.
+  const sign = new THREE.Mesh(
+    new THREE.BoxGeometry(7.2, 1.05, 0.28),
+    darkMat
+  );
   sign.position.set(0, 4.75, -7.24);
   shop.add(sign);
-  const signFace = new THREE.Mesh(new THREE.BoxGeometry(6.85, 0.78, 0.08), signMat);
+
+  // Panel putih untuk logo POLINDRA.
+  const signFaceMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    roughness: 0.75
+  });
+
+  const signFace = new THREE.Mesh(
+    new THREE.BoxGeometry(1.25, 0.92, 0.08),
+    signFaceMat
+  );
   signFace.position.set(0, 4.75, -7.42);
   shop.add(signFace);
-  const signLabel = label('SMART MART', 'gate-tag');
-  signLabel.position.set(0, 4.75, -7.52);
-  shop.add(signLabel);
+
+  // Memuat logo POLINDRA dari folder public.
+  const logoTextureLoader = new THREE.TextureLoader();
+
+  logoTextureLoader.load(
+    '/logo-polindra.png',
+    (logoTexture) => {
+      logoTexture.colorSpace = THREE.SRGBColorSpace;
+      logoTexture.anisotropy = 8;
+
+      const logoMaterial = new THREE.MeshBasicMaterial({
+        map: logoTexture,
+        transparent: true,
+        side: THREE.DoubleSide
+      });
+
+      const logo = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.0, 2.0),
+        logoMaterial
+      );
+
+      logo.rotation.y = Math.PI;
+      logo.position.set(0, 4.75, -7.49);
+
+      shop.add(logo);
+    },
+    undefined,
+    (error) => console.error(
+      'Gagal memuat logo POLINDRA:', error
+    )
+  );
+
 
   // Atap datar dan unit ventilasi sederhana.
   const roof = new THREE.Mesh(new THREE.BoxGeometry(16.6, 0.35, 14.6), darkMat);
@@ -534,7 +577,7 @@ export function createParkingObjects(scene) {
   addStreetLamp(19.5, 11.5, 'Lampu Penerangan Gerbang Timur');
 
   // Pohon dipindahkan ke area luar tepi parkir dan dijauhkan dari supermarket.
-  [[-23.5, -10], [-23.5, 8], [22.5, 10], [42, -13]].forEach(([x, z]) => {
+  [[-23.5, -10], [-23.5, 8], [22.5, 10], [24, -3]].forEach(([x, z]) => {
     scene.add(createTree(x, z));
   });
 
