@@ -134,7 +134,13 @@ export function createSimulation({ scene, objs, hooks }) {
     const L = LANES[rec.type];
     const slot = objs.slotById.get(rec.slotId);
     if (job.kind === 'in') {
+      // Kendaraan datang mengikuti jalan utama dari kiri ke kanan,
+      // lalu berbelok masuk melalui jalur gerbang masing-masing.
       return [
+        { x: -24, z: L.roadEntryZ },
+        { x: L.inX - 3.2, z: L.roadEntryZ },
+        { x: L.inX - 0.8, z: L.roadEntryZ - 2.0 },
+        { x: L.inX, z: 16.2 },
         { x: L.inX, z: L.stopIn, wait: 1.4, act: 'ticket' },
         { x: L.inX, z: L.closeIn, act: 'closeGate' },
         { x: L.inX, z: 3.0 },
@@ -149,7 +155,12 @@ export function createSimulation({ scene, objs, hooks }) {
       { x: L.outX, z: 4.5 },
       { x: L.outX, z: L.stopOut, wait: 1.6, act: 'pay+openGate' },
       { x: L.outX, z: L.closeOut, act: 'closeGate' },
-      { x: L.outX, z: L.spawnZ, act: 'despawn' },
+      // Setelah melewati gerbang, kendaraan berbelok dan bergabung
+      // dengan arus satu arah di jalan utama, bukan menghilang di depan gerbang.
+      { x: L.outX + 2.8, z: 16.0 },
+      { x: L.outX + 7.0, z: L.roadExitZ },
+      { x: 22, z: L.roadExitZ },
+      { x: L.exitX, z: L.roadExitZ, act: 'despawn' },
     ];
   }
 
@@ -162,8 +173,8 @@ export function createSimulation({ scene, objs, hooks }) {
 
     if (job.kind === 'in') {
       rec.obj = objs.createVehicle(type, rec);
-      rec.obj.position.set(L.inX, 0, L.spawnZ);
-      rec.obj.rotation.y = Math.PI;
+      rec.obj.position.set(L.spawnX, 0, L.spawnZ);
+      rec.obj.rotation.y = L.spawnRotation;
       rec.obj.scale.setScalar(0.01);
       scene.add(rec.obj);
       rec.status = 'entering';

@@ -146,6 +146,130 @@ function createTree(x, z) {
   return tree;
 }
 
+/* ---------- Bangunan supermarket ---------- */
+function createSupermarket() {
+  const shop = new THREE.Group();
+  shop.name = 'Supermarket';
+  // Ditempatkan tepat di tengah, di belakang deretan parkir mobil dan motor.
+  // Fasad diputar agar pintu dan jendela menghadap ke area parkir (+Z).
+  shop.position.set(0, 0, -25);
+  shop.rotation.y = Math.PI;
+
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.82 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.55 });
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: 0x7dd3fc, roughness: 0.18, metalness: 0.25,
+    transparent: true, opacity: 0.72,
+  });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
+  const signMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x713f12, emissiveIntensity: 0.18 });
+
+  // Bangunan utama: lebar 16, tinggi 6, kedalaman 14.
+  const body = new THREE.Mesh(new THREE.BoxGeometry(16, 6, 14), wallMat);
+  body.position.set(0, 3, 0);
+  body.castShadow = true;
+  body.receiveShadow = true;
+  shop.add(body);
+
+  // Lis fasad dan kanopi depan (menghadap area parkir / arah -Z).
+  const fascia = new THREE.Mesh(new THREE.BoxGeometry(16.3, 0.75, 0.35), accentMat);
+  fascia.position.set(0, 5.65, -7.12);
+  fascia.castShadow = true;
+  shop.add(fascia);
+
+  const awning = new THREE.Mesh(new THREE.BoxGeometry(12.5, 0.22, 1.8), accentMat);
+  awning.position.set(0, 3.55, -7.55);
+  awning.castShadow = true;
+  shop.add(awning);
+
+  // Jendela kaca depan kiri dan kanan; pintu berada di tengah.
+  [-4.65, 4.65].forEach((x) => {
+    const window = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.45, 0.12), glassMat);
+    window.position.set(x, 2.05, -7.08);
+    shop.add(window);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(4.35, 2.58, 0.16), darkMat);
+    frame.position.set(x, 2.05, -7.17);
+    // Frame diletakkan di belakang kaca agar tepi jendela terlihat.
+    shop.add(frame);
+    window.position.z = -7.27;
+  });
+
+  const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(2.25, 2.65, 0.2), darkMat);
+  doorFrame.position.set(0, 1.55, -7.2);
+  shop.add(doorFrame);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.95, 2.45, 0.1), glassMat);
+  door.position.set(0, 1.55, -7.32);
+  shop.add(door);
+  const handle = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.65, 0.08), signMat);
+  handle.position.set(0.72, 1.5, -7.42);
+  shop.add(handle);
+
+  // Papan nama di atas fasad.
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.05, 0.28), darkMat);
+  sign.position.set(0, 4.75, -7.24);
+  shop.add(sign);
+  const signFace = new THREE.Mesh(new THREE.BoxGeometry(6.85, 0.78, 0.08), signMat);
+  signFace.position.set(0, 4.75, -7.42);
+  shop.add(signFace);
+  const signLabel = label('SMART MART', 'gate-tag');
+  signLabel.position.set(0, 4.75, -7.52);
+  shop.add(signLabel);
+
+  // Atap datar dan unit ventilasi sederhana.
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(16.6, 0.35, 14.6), darkMat);
+  roof.position.y = 6.15;
+  roof.castShadow = true;
+  shop.add(roof);
+  const vent = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.65, 1.8), accentMat);
+  vent.position.set(5.2, 6.55, 3.5);
+  shop.add(vent);
+
+  // Trotoar kecil di depan pintu masuk.
+  const sidewalk = new THREE.Mesh(
+    new THREE.BoxGeometry(13.5, 0.18, 2.5),
+    new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.9 })
+  );
+  sidewalk.position.set(0, 0.08, -8.5);
+  sidewalk.receiveShadow = true;
+  shop.add(sidewalk);
+
+  return shop;
+}
+
+/* ---------- Marka arah lalu lintas ---------- */
+function createTrafficArrow(x, z, direction = 'in') {
+  // Bentuk panah dibuat pada bidang XY lalu diputar agar berada di permukaan XZ.
+  const shape = new THREE.Shape();
+  if (direction === 'in') {
+    // Ujung panah mengarah ke -Z (masuk ke area parkir).
+    shape.moveTo(0, 1.05);
+    shape.lineTo(0.48, 0.35);
+    shape.lineTo(0.17, 0.35);
+    shape.lineTo(0.17, -0.85);
+    shape.lineTo(-0.17, -0.85);
+    shape.lineTo(-0.17, 0.35);
+    shape.lineTo(-0.48, 0.35);
+  } else {
+    // Ujung panah mengarah ke +Z (keluar menuju jalan raya).
+    shape.moveTo(0, -1.05);
+    shape.lineTo(0.48, -0.35);
+    shape.lineTo(0.17, -0.35);
+    shape.lineTo(0.17, 0.85);
+    shape.lineTo(-0.17, 0.85);
+    shape.lineTo(-0.17, -0.35);
+    shape.lineTo(-0.48, -0.35);
+  }
+  shape.closePath();
+  const arrow = new THREE.Mesh(
+    new THREE.ShapeGeometry(shape),
+    new THREE.MeshBasicMaterial({ color: direction === 'in' ? 0x22c55e : 0x38bdf8, side: THREE.DoubleSide })
+  );
+  arrow.rotation.x = -Math.PI / 2;
+  arrow.position.set(x, 0.025, z);
+  arrow.name = direction === 'in' ? 'Panah Jalur Masuk' : 'Panah Jalur Keluar';
+  return arrow;
+}
+
 function createGateUnit({ name, tagText, position, boothColor, barrierLength }) {
   const group = new THREE.Group();
   group.name = name;
@@ -226,9 +350,12 @@ export function createParkingObjects(scene) {
   const dashMat = new THREE.MeshBasicMaterial({ color: 0xf1f5f9 });
   for (let x = -36; x <= 36; x += 4.5) {
     const dash = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.02, 0.16), dashMat);
-    dash.position.set(x, 0.011, 21);
+    dash.position.set(x, 0.011, 20);
     scene.add(dash);
   }
+
+  // Supermarket berada di tengah, di belakang area parkir mobil dan motor.
+  scene.add(createSupermarket());
 
   // Lahan parkir, marka
   const lotGroup = new THREE.Group();
@@ -290,10 +417,19 @@ export function createParkingObjects(scene) {
     t.position.set(x, 0.15, z);
     scene.add(t);
   };
-  laneTag('IN ▼', 'in', LANES.car.inX, 15.8);
-  laneTag('OUT ▲', 'out', LANES.car.outX, 17.8);
-  laneTag('IN ▼', 'in', LANES.moto.inX, 15.8);
-  laneTag('OUT ▲', 'out', LANES.moto.outX, 17.8);
+  // Label dan panah ditempatkan dekat mulut gerbang. Marka putih
+  // melintang yang sebelumnya berada di bawah roda kendaraan dihapus.
+  laneTag('IN ▼', 'in', LANES.car.inX, 12.0);
+  laneTag('OUT ▲', 'out', LANES.car.outX, 9.8);
+  laneTag('IN ▼', 'in', LANES.moto.inX, 12.0);
+  laneTag('OUT ▲', 'out', LANES.moto.outX, 10.8);
+
+  scene.add(
+    createTrafficArrow(LANES.car.inX, 12.0, 'in'),
+    createTrafficArrow(LANES.car.outX, 10.0, 'out'),
+    createTrafficArrow(LANES.moto.inX, 12.0, 'in'),
+    createTrafficArrow(LANES.moto.outX, 10.8, 'out')
+  );
 
   // Kanopi motor
   const canopy = new THREE.Group();
@@ -391,12 +527,16 @@ export function createParkingObjects(scene) {
     lampLights.push(light);
     lampBulbs.push(bulb);
   }
-  addStreetLamp(-8.5, 1.5, 'Lampu Penerangan Area Mobil');
-  addStreetLamp(9.5, 1.5, 'Lampu Penerangan Area Motor');
-  addStreetLamp(-1.6, -12, 'Lampu Penerangan Belakang');
-  addStreetLamp(-1.6, 7, 'Lampu Penerangan Gerbang');
+  // Lampu ditempatkan di tepi area agar tidak menghalangi slot dan jalur kendaraan.
+  addStreetLamp(-19.5, -1.5, 'Lampu Penerangan Sisi Barat');
+  addStreetLamp(19.5, -1.5, 'Lampu Penerangan Sisi Timur');
+  addStreetLamp(-19.5, 11.5, 'Lampu Penerangan Gerbang Barat');
+  addStreetLamp(19.5, 11.5, 'Lampu Penerangan Gerbang Timur');
 
-  [[-18.5, -6], [-18.5, 6], [18.5, -6], [18.5, 6]].forEach(([x, z]) => scene.add(createTree(x, z)));
+  // Pohon dipindahkan ke area luar tepi parkir dan dijauhkan dari supermarket.
+  [[-23.5, -10], [-23.5, 8], [22.5, 10], [42, -13]].forEach(([x, z]) => {
+    scene.add(createTree(x, z));
+  });
 
   /* ---------- Cincin seleksi ---------- */
   const selectionRing = new THREE.Mesh(

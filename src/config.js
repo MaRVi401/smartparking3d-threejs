@@ -12,12 +12,16 @@ export const RATES = {
 // Jalur kendaraan di sekitar gerbang
 export const LANES = {
   car: {
-    inX: -8.6, outX: -6.6, spawnZ: 25,
+    inX: -8.6, outX: -6.6,
+    spawnX: -38, spawnZ: 24, spawnRotation: Math.PI / 2,
+    roadEntryZ: 24, roadExitZ: 18.5, exitX: 38,
     stopIn: 12.3, stopOut: 7.0, closeIn: 6.8, closeOut: 13.6,
     speed: 7.0, reverse: 3.6, wheelR: 0.38,
   },
   moto: {
-    inX: 9.4, outX: 10.9, spawnZ: 25,
+    inX: 9.4, outX: 10.9,
+    spawnX: -38, spawnZ: 22, spawnRotation: Math.PI / 2,
+    roadEntryZ: 22, roadExitZ: 16.0, exitX: 38,
     stopIn: 11.2, stopOut: 8.1, closeIn: 6.8, closeOut: 12.6,
     speed: 8.5, reverse: 2.4, wheelR: 0.3,
   },
